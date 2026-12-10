@@ -1,0 +1,25 @@
+USE ROLE SYSADMIN;
+USE WAREHOUSE DT_LAB_WH;
+USE DATABASE DT_PIPELINE_LAB;
+-- OPTIONAL. Alert is created suspended; run manually after the failure exercise.
+-- If missing EXECUTE ALERT privilege, have ACCOUNTADMIN grant it to the lab owner role:
+-- GRANT EXECUTE ALERT ON ACCOUNT TO ROLE SYSADMIN;
+CREATE TABLE IF NOT EXISTS MONITORING.ALERT_LOG (
+  LOGGED_AT TIMESTAMP_LTZ, ALERT_MESSAGE VARCHAR
+);
+CREATE ALERT IF NOT EXISTS MONITORING.DT_FAILURE_ALERT
+  WAREHOUSE = DT_LAB_WH SCHEDULE = '5 MINUTE'
+  IF (EXISTS (
+    SELECT 1 FROM TABLE(DT_PIPELINE_LAB.INFORMATION_SCHEMA.DYNAMIC_TABLE_REFRESH_HISTORY(
+      RESULT_LIMIT => 100))
+    WHERE STATE = 'FAILED' AND REFRESH_START_TIME >= DATEADD('hour', -1, CURRENT_TIMESTAMP())
+      AND NAME ILIKE '%DT_FAILURE_DEMO%'
+  ))
+  THEN INSERT INTO DT_PIPELINE_LAB.MONITORING.ALERT_LOG
+    VALUES (CURRENT_TIMESTAMP(), 'A lab dynamic table refresh failed in the last hour');
+-- Manual execution is asynchronous; inspect alert history before checking log.
+EXECUTE ALERT MONITORING.DT_FAILURE_ALERT;
+SELECT * FROM MONITORING.ALERT_LOG ORDER BY LOGGED_AT DESC;
+SELECT * FROM TABLE(INFORMATION_SCHEMA.ALERT_HISTORY(RESULT_LIMIT => 20));
+-- No automatic scheduling enabled. Repeated execution may log the same failure.
+-- For real alerting use a notification integration and deduplication by failure query ID.

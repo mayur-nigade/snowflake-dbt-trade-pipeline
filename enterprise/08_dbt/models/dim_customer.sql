@@ -1,0 +1,1 @@
+select business_key as customer_key,payload:C_NAME::varchar as customer_name,payload:C_NATIONKEY::number as nation_key from {{ source('silver','CURRENT_EVENTS') }} where source_table='CUSTOMER' and op<>'D'

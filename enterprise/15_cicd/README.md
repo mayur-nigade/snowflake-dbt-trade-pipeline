@@ -1,0 +1,2 @@
+# Manual deployment
+Use the existing feature branch and draft PR. Run SQL in dependency order on the isolated trial. Install requirements in a local venv, copy profiles.example.yml to ~/.dbt/profiles.yml, set SNOWFLAKE_ACCOUNT and SNOWFLAKE_USER, run dbt debug then dbt build from enterprise/08_dbt. No automatic deployment. Automated CI remains pending.

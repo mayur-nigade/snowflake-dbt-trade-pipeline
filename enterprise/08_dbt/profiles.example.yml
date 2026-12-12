@@ -1,0 +1,13 @@
+trade_lab:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      authenticator: externalbrowser
+      role: DEV_TRADE_DBT
+      database: TRADE_LAB_DEV
+      warehouse: DEV_TRADE_DBT_WH
+      schema: GOLD
+      threads: 1

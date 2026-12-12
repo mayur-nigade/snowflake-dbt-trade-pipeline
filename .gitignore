@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+!config.example.env
+**/profiles.yml
+**/target/
+**/dbt_packages/
+**/__pycache__/
+**/.pytest_cache/
+**/.venv/
+*.pem
+*.p8
+*.key
+*.log
+enterprise/**/generated/
+enterprise/**/manifest.json

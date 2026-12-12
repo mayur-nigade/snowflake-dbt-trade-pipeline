@@ -1,0 +1,12 @@
+version: 2
+sources:
+  - name: silver
+    database: TRADE_LAB_DEV
+    schema: SILVER
+    tables:
+      - name: CURRENT_EVENTS
+models:
+  - name: fact_orders
+    columns:
+      - name: order_key
+        tests: [unique, not_null]

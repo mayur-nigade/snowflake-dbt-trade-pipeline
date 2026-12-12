@@ -1,0 +1,8 @@
+name: trade_lab
+version: '1.0'
+config-version: 2
+profile: trade_lab
+model-paths: ['models']
+models:
+  trade_lab:
+    +materialized: view

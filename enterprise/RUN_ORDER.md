@@ -1,0 +1,9 @@
+# Revised TPC-H implementation — initial baseline, not acceptance complete
+Use existing TPC-H ORDERS, CUSTOMER, PART. One JSON event landing stage and shared Bronze, Silver, Gold. No Python generator. The dataset represents orders, not real trades or P&L. All scripts unexecuted.
+1. Complete Module 01; explicitly grant custom roles to your lab user using SECURITYADMIN. Warehouses have auto-resume disabled; SYSADMIN manually resumes only the warehouse needed.
+2. In AWS create scoped IAM landing role using 02 IAM policy; temporarily use your own authorized principal for trust, then replace trust with Snowflake principal and external ID from DESC INTEGRATION. Run integration SQL in two parts, stopping at DESC. Verify LIST.
+3. Run sample export once. Run 04 control tables using transform warehouse. Run 05 COPY using ingest warehouse. For optional pipe use a separate pipe/ prefix, configure S3 ObjectCreated notifications to the Snowflake queue from SHOW PIPES, then upload new files. No duplicate prefix rules.
+4. Run 06 with transform warehouse; grant change tracking permissions if needed (raw owner can enable CHANGE_TRACKING). Run manually, task remains suspended.
+5. Optional 07 comparison reads same Bronze. Run 08 grants and dbt build using dbt warehouse. Run 09–11 after dbt.
+6. 12 AI preflight only; 13 optional external volume requires separate scoped IAM role and approval. 14 monitoring, 15 manual deployment, 16 shutdown.
+Known gaps: CDC conflict quarantine across batches, full audit/checkpoint, composite keys, schema drift, CDC fixture, incremental dbt/SCD2, regional masking, native semantic view, Cortex execution, Iceberg write test, automated CI, detailed acceptance tests and current syntax verification remain pending. Do not treat this as complete production implementation. No paid service activation. No live test results.

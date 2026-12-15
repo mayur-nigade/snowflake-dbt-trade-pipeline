@@ -101,7 +101,8 @@ EXCEPTION WHEN OTHER THEN
  msg:=SQLERRM;
  ROLLBACK;
  INSERT INTO CONTROL.BATCH_AUDIT VALUES(:rid,'FAILED',:started,CURRENT_TIMESTAMP(),:received,0,0,0,0,:msg);
- RETURN 'FAILED '||rid||' '||msg;
+ IF (P_FAIL AND SQLCODE=-20001) THEN RETURN 'EXPECTED FAILURE '||rid; END IF;
+ RAISE;
 END;
 $$;
 -- Optional triggered task, created suspended. Run manual calls for acceptance.

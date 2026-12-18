@@ -1,0 +1,1 @@
+CREATE OR REPLACE SEMANTIC VIEW SEMANTIC.SELF_SERVICE.SV_EXEC_KPI TABLES (f AS GOLD.REVENUE.AGG_EXEC_TRADE_COUNT_DESK_DAY PRIMARY KEY (trade_date,desk_id)) DIMENSIONS(f.desk_id AS desk_id) METRICS(f.total AS sum(trade_count)) COMMENT='Lab semantic view: validate grants before enabling AI';

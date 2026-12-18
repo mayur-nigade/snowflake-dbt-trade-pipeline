@@ -1,0 +1,6 @@
+groups:
+  - {name: trades,   owner: {name: Trades Data,   email: trades-data@bank.example}}
+  - {name: research, owner: {name: Research Data, email: research-data@bank.example}}
+  - {name: revenue,  owner: {name: Revenue Data,  email: revenue-data@bank.example}}
+  - {name: finance,  owner: {name: Finance Data,  email: finance-data@bank.example}}
+  - {name: client,   owner: {name: Client Data,   email: client-data@bank.example}}

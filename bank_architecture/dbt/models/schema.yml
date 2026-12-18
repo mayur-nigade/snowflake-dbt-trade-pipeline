@@ -1,0 +1,237 @@
+models:
+- name: stg_trades__trade_event
+  description: One row per active hot trade lifecycle record from SILVER, renamed
+    and typed.
+  columns:
+  - name: trade_event_id
+    data_tests:
+    - unique
+    - not_null
+  - name: event_type
+    data_tests:
+    - accepted_values:
+        values:
+        - ORDER
+        - FILL
+        - ALLOCATION
+        - BOOKING
+        - CONFIRMATION
+        - SETTLEMENT
+- name: stg_readership__read_hit
+  config:
+    event_time: read_ts_utc
+- name: int_revenue__commission_fx
+  description: Commission converted to USD using the rate valid on trade date.
+  config:
+    group: revenue
+    access: private
+  columns:
+  - name: commission_id
+    data_tests:
+    - unique
+    - not_null
+  - name: fx_rate
+    data_tests:
+    - not_null
+- name: fct_trade_hot
+  config:
+    contract:
+      enforced: true
+    meta:
+      owner: trades-data
+      read_role: TRADES_READ
+  data_tests:
+  - deleted_keys_absent:
+      keys:
+      - trade_event_id
+      deleted: source('silver_trades', 'trade_event_deleted')
+  - no_key_in_hot_and_cold:
+      key: trade_event_id
+      cold: source('silver_trades', 'trade_event_cold')
+  - fact_matches_silver_active:
+      key: trade_event_id
+      silver: source('silver_trades', 'trade_event_hot')
+      checkpoint_model: fct_trade_hot
+  columns:
+  - name: trade_event_id
+    data_type: varchar
+    constraints:
+    - type: not_null
+    - type: primary_key
+    data_tests:
+    - unique
+  - name: trade_id
+    data_type: varchar
+  - name: event_type
+    data_type: varchar
+  - name: trade_date
+    data_type: date
+  - name: trade_ts_utc
+    data_type: timestamp_ntz
+  - name: client_key
+    data_type: number
+    data_tests:
+    - not_null
+    - relationships:
+        to: ref('dim_client')
+        field: client_key
+  - name: instrument_key
+    data_type: number
+    data_tests:
+    - not_null
+  - name: desk_id
+    data_type: varchar
+  - name: legal_entity_key
+    data_type: number
+    data_tests:
+    - not_null
+  - name: quantity
+    data_type: number(38,4)
+  - name: price
+    data_type: number(38,8)
+  - name: notional_ccy
+    data_type: varchar
+  - name: notional_local
+    data_type: number(38,2)
+  - name: notional_usd
+    data_type: number(38,2)
+    meta:
+      commercial_level: CONFIDENTIAL
+  - name: fees_usd
+    data_type: number(38,2)
+  - name: fx_rate_date
+    data_type: date
+  - name: commit_ts
+    data_type: timestamp_ntz
+  - name: change_seq
+    data_type: number
+  - name: src_merged_at
+    data_type: timestamp_ntz
+  - name: dw_load_ts
+    data_type: timestamp_ntz
+  - name: dw_invocation_id
+    data_type: varchar
+  - name: dw_model
+    data_type: varchar
+- name: fct_commission_revenue
+  description: One row per commission record per trade allocation and fee type (v2).
+  config:
+    group: revenue
+    access: public
+    contract:
+      enforced: false
+    meta:
+      owner: finance-data
+      pii: none
+  latest_version: 2
+  versions:
+  - v: 2
+  - v: 1
+    config:
+      contract:
+        enforced: false
+    columns:
+    - include: none
+    - name: commission_id
+      data_tests:
+      - unique
+      - not_null
+    - name: commission_usd
+  columns:
+  - name: client_key
+    data_type: number
+    data_tests:
+    - not_null
+    - relationships:
+        to: ref('dim_client')
+        field: client_key
+  - name: commission_usd
+    data_type: number(38,2)
+    meta:
+      commercial_level: CONFIDENTIAL
+  - name: commission_key
+    data_tests:
+    - unique
+    - not_null
+- name: dim_client
+  description: Conformed client, SCD2 with sequence keys and inferred members (3.5).
+  config:
+    contract:
+      enforced: true
+    meta:
+      owner: client-data
+      read_role: CLIENT_READ
+  data_tests:
+  - no_overlapping_scd2:
+      durable_key: client_durable_key
+      version_key: client_key
+  - no_scd2_gaps:
+      durable_key: client_durable_key
+  - exactly_one_current_row:
+      key: client_durable_key
+  columns:
+  - name: client_key
+    data_type: number
+    constraints:
+    - type: not_null
+    - type: primary_key
+    data_tests:
+    - unique
+  - name: client_durable_key
+    data_type: number
+    constraints:
+    - type: not_null
+  - name: golden_client_id
+    data_type: varchar
+    constraints:
+    - type: not_null
+  - name: survivor_golden_client_id
+    data_type: varchar
+  - name: survivor_durable_key
+    data_type: number
+  - name: client_legal_name
+    data_type: varchar
+    meta:
+      pii_level: INTERNAL
+  - name: segment
+    data_type: varchar
+  - name: billing_entity
+    data_type: varchar
+  - name: lei
+    data_type: varchar
+  - name: tier
+    data_type: varchar
+  - name: is_deleted
+    data_type: boolean
+  - name: is_inferred
+    data_type: boolean
+  - name: attr_hash
+    data_type: varchar
+  - name: valid_from
+    data_type: timestamp_ntz
+  - name: valid_to
+    data_type: timestamp_ntz
+  - name: is_current
+    data_type: boolean
+  - name: inferred_created_at
+    data_type: timestamp_ntz
+  - name: inferred_resolved_at
+    data_type: timestamp_ntz
+  - name: dw_load_ts
+    data_type: timestamp_ntz
+  - name: dw_invocation_id
+    data_type: varchar
+  - name: dw_model
+    data_type: varchar
+- name: agg_revenue_client_daily
+  description: Daily commission by client, desk and legal entity (USD).
+  config:
+    contract:
+      enforced: false
+  data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      combination_of_columns:
+      - business_date
+      - client_key
+      - desk_id
+      - legal_entity_key

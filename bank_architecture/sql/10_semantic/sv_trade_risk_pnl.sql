@@ -1,0 +1,1 @@
+CREATE OR REPLACE SEMANTIC VIEW SEMANTIC.SELF_SERVICE.SV_TRADE_RISK_PNL TABLES (f AS GOLD.TRADES.FCT_TRADE PRIMARY KEY (trade_event_id)) DIMENSIONS(f.desk_id AS desk_id) METRICS(f.total AS sum(notional_usd)) COMMENT='Lab semantic view: validate grants before enabling AI';

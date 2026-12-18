@@ -1,0 +1,8 @@
+{
+  "TargetMetadata": {"SupportLobs": true, "LimitedSizeLobMode": true, "LobMaxSize": 64, "ParallelLoadThreads": 0},
+  "FullLoadSettings": {"TargetTablePrepMode": "DO_NOTHING", "MaxFullLoadSubTasks": 8, "CommitRate": 50000},
+  "Logging": {"EnableLogging": true, "LogComponents": [{"Id": "SOURCE_CAPTURE", "Severity": "LOGGER_SEVERITY_DEFAULT"}]},
+  "ErrorBehavior": {"DataErrorPolicy": "LOG_ERROR", "TableErrorPolicy": "SUSPEND_TABLE",
+                    "RecoverableErrorCount": -1, "RecoverableErrorInterval": 5},
+  "ChangeProcessingTuning": {"MemoryLimitTotal": 4096, "StatementCacheSize": 50}
+}

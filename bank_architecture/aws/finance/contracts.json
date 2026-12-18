@@ -1,0 +1,26 @@
+{
+  "gl_revenue": {
+    "amount_col": "AMOUNT_LOCAL"
+  },
+  "fx_rate_daily": {
+    "amount_col": null
+  },
+  "cost_centre_hier": {
+    "amount_col": null
+  },
+  "legal_entity_hier": {
+    "amount_col": null
+  },
+  "gl_account": {
+    "amount_col": null
+  },
+  "client_override": {
+    "amount_col": null
+  },
+  "research_budget": {
+    "amount_col": null
+  },
+  "control_result": {
+    "amount_col": null
+  }
+}

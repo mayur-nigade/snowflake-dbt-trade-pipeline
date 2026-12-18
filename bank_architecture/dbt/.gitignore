@@ -1,0 +1,8 @@
+profiles.yml
+.user.yml
+logs/
+target/
+dbt_packages/
+*.pem
+*.p8
+.env

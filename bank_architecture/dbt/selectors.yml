@@ -1,0 +1,39 @@
+selectors:
+  - name: hourly_trades
+    definition:
+      union:
+        - method: tag
+          value: hourly_trades
+        - method: tag
+          value: conformed_keys          # xref, keys-seen and dimensions with inferred members (3.5)
+        - exclude:
+            - {method: tag, value: month_end_only}
+            - {method: tag, value: semantic}
+            - {method: path, value: models/marts/dynamic}
+  - name: daily
+    definition:
+      union:
+        - method: tag
+          value: daily
+        - method: path
+          value: snapshots
+        - exclude:
+            - {method: tag, value: hourly_trades}
+            - {method: tag, value: month_end_only}
+            - {method: tag, value: semantic}
+            - {method: path, value: models/marts/dynamic}
+            - {method: package, value: dbt_project_evaluator}
+  - name: month_end_close
+    definition:
+      union:
+        - {method: tag, value: month_end, children: true}
+        - exclude:
+            - {method: tag, value: semantic}
+            - {method: path, value: models/marts/dynamic}
+  - name: release_views                  # run only by the release job (6.8)
+    definition:
+      union:
+        - {method: path, value: models/semantic}
+        - {method: path, value: models/marts/dynamic}
+  - name: ci_evaluator
+    definition: {method: package, value: dbt_project_evaluator}

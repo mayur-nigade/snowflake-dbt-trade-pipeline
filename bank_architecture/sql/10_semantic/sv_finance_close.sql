@@ -1,0 +1,1 @@
+CREATE OR REPLACE SEMANTIC VIEW SEMANTIC.SELF_SERVICE.SV_FINANCE_CLOSE TABLES (f AS GOLD.FINANCE.FCT_GL_REVENUE PRIMARY KEY (gl_line_id)) DIMENSIONS(f.business_date AS business_date) METRICS(f.total AS sum(amount_usd)) COMMENT='Lab semantic view: validate grants before enabling AI';

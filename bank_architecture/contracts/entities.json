@@ -1,0 +1,813 @@
+{
+  "TRADE_EVENT": {
+    "domain": "TRADES",
+    "name": "TRADE_EVENT",
+    "keys": [
+      "TRADE_EVENT_ID"
+    ],
+    "event_date": "TRADE_DATE",
+    "columns": {
+      "TRADE_EVENT_ID": "VARCHAR",
+      "TRADE_ID": "VARCHAR",
+      "EVENT_TYPE": "VARCHAR",
+      "CLIENT_ACCOUNT_ID": "VARCHAR",
+      "INSTRUMENT_ID": "VARCHAR",
+      "DESK_CODE": "VARCHAR",
+      "LEGAL_ENTITY_CODE": "VARCHAR",
+      "TRADE_DATE": "DATE",
+      "TRADE_TS": "TIMESTAMP_NTZ",
+      "QTY": "NUMBER(38,4)",
+      "PX": "NUMBER(38,8)",
+      "CCY": "VARCHAR",
+      "NOTIONAL": "NUMBER(38,2)",
+      "FEES": "NUMBER(38,2)"
+    },
+    "group": "TRADES",
+    "mode": "STREAM",
+    "hot": "TRADE_EVENT_HOT",
+    "source": "DMS",
+    "tier": true,
+    "entity": "TRADE_EVENT",
+    "raw": "RAW.TRADES.TRADE_EVENT",
+    "hot_table": "SILVER.TRADES.TRADE_EVENT_HOT",
+    "cold": "SILVER.TRADES.TRADE_EVENT_COLD",
+    "deleted": "SILVER.TRADES.TRADE_EVENT_DELETED",
+    "stream": "RAW.TRADES.TRADE_EVENT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_TRADE_EVENT",
+    "path": "dms/trades/trade_event/",
+    "pipe": "RAW.TRADES.PIPE_TRADE_EVENT"
+  },
+  "ALLOCATION": {
+    "domain": "TRADES",
+    "name": "ALLOCATION",
+    "keys": [
+      "ALLOCATION_ID"
+    ],
+    "event_date": "TRADE_DATE",
+    "columns": {
+      "ALLOCATION_ID": "VARCHAR",
+      "TRADE_ID": "VARCHAR",
+      "CLIENT_ACCOUNT_ID": "VARCHAR",
+      "DESK_CODE": "VARCHAR",
+      "LEGAL_ENTITY_CODE": "VARCHAR",
+      "TRADE_DATE": "DATE",
+      "QTY": "NUMBER(38,4)",
+      "NOTIONAL": "NUMBER(38,2)"
+    },
+    "group": "TRADES",
+    "mode": "STREAM",
+    "hot": "ALLOCATION_HOT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "ALLOCATION",
+    "raw": "RAW.TRADES.ALLOCATION",
+    "hot_table": "SILVER.TRADES.ALLOCATION_HOT",
+    "cold": "SILVER.TRADES.ALLOCATION_HOT_COLD",
+    "deleted": "SILVER.TRADES.ALLOCATION_DELETED",
+    "stream": "RAW.TRADES.ALLOCATION_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_ALLOCATION",
+    "path": "dms/trades/allocation/",
+    "pipe": "RAW.TRADES.PIPE_ALLOCATION"
+  },
+  "BOOKING": {
+    "domain": "TRADES",
+    "name": "BOOKING",
+    "keys": [
+      "BOOKING_ID"
+    ],
+    "event_date": "TRADE_DATE",
+    "columns": {
+      "BOOKING_ID": "VARCHAR",
+      "TRADE_ID": "VARCHAR",
+      "TRADE_DATE": "DATE",
+      "CLIENT_ACCOUNT_ID": "VARCHAR"
+    },
+    "group": "TRADES",
+    "mode": "STREAM",
+    "hot": "BOOKING_HOT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "BOOKING",
+    "raw": "RAW.TRADES.BOOKING",
+    "hot_table": "SILVER.TRADES.BOOKING_HOT",
+    "cold": "SILVER.TRADES.BOOKING_HOT_COLD",
+    "deleted": "SILVER.TRADES.BOOKING_DELETED",
+    "stream": "RAW.TRADES.BOOKING_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_BOOKING",
+    "path": "dms/trades/booking/",
+    "pipe": "RAW.TRADES.PIPE_BOOKING"
+  },
+  "INSTRUMENT": {
+    "domain": "TRADES",
+    "name": "INSTRUMENT",
+    "keys": [
+      "INSTRUMENT_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "INSTRUMENT_ID": "VARCHAR",
+      "INSTRUMENT_NAME": "VARCHAR",
+      "INSTRUMENT_CLASS": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "TRADES",
+    "mode": "STREAM",
+    "hot": "INSTRUMENT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "INSTRUMENT",
+    "raw": "RAW.TRADES.INSTRUMENT",
+    "hot_table": "SILVER.TRADES.INSTRUMENT",
+    "cold": "SILVER.TRADES.INSTRUMENT_COLD",
+    "deleted": "SILVER.TRADES.INSTRUMENT_DELETED",
+    "stream": "RAW.TRADES.INSTRUMENT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_INSTRUMENT",
+    "path": "dms/trades/instrument/",
+    "pipe": "RAW.TRADES.PIPE_INSTRUMENT"
+  },
+  "TRADING_CLIENT_ACCOUNT": {
+    "domain": "TRADES",
+    "name": "CLIENT_ACCOUNT",
+    "keys": [
+      "ACCOUNT_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "ACCOUNT_ID": "VARCHAR",
+      "LEI": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "TRADES",
+    "mode": "STREAM",
+    "hot": "CLIENT_ACCOUNT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "TRADING_CLIENT_ACCOUNT",
+    "raw": "RAW.TRADES.CLIENT_ACCOUNT",
+    "hot_table": "SILVER.TRADES.CLIENT_ACCOUNT",
+    "cold": "SILVER.TRADES.CLIENT_ACCOUNT_COLD",
+    "deleted": "SILVER.TRADES.CLIENT_ACCOUNT_DELETED",
+    "stream": "RAW.TRADES.CLIENT_ACCOUNT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_TRADING_CLIENT_ACCOUNT",
+    "path": "dms/trades/client_account/",
+    "pipe": "RAW.TRADES.PIPE_CLIENT_ACCOUNT"
+  },
+  "READ_HIT": {
+    "domain": "READERSHIP",
+    "name": "READ_HIT",
+    "keys": [
+      "HIT_ID"
+    ],
+    "event_date": "READ_DATE",
+    "columns": {
+      "HIT_ID": "VARCHAR",
+      "CONTACT_ID": "VARCHAR",
+      "REPORT_ID": "VARCHAR",
+      "CHANNEL": "VARCHAR",
+      "USER_AGENT": "VARCHAR",
+      "CLIENT_IP": "VARCHAR",
+      "CONTACT_EMAIL": "VARCHAR",
+      "READ_DATE": "DATE",
+      "READ_TS": "TIMESTAMP_NTZ",
+      "EMAIL_SENT_TS": "TIMESTAMP_NTZ"
+    },
+    "group": "READERSHIP",
+    "mode": "STREAM",
+    "hot": "READ_HIT_HOT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "READ_HIT",
+    "raw": "RAW.READERSHIP.READ_HIT",
+    "hot_table": "SILVER.READERSHIP.READ_HIT_HOT",
+    "cold": "SILVER.READERSHIP.READ_HIT_HOT_COLD",
+    "deleted": "SILVER.READERSHIP.READ_HIT_DELETED",
+    "stream": "RAW.READERSHIP.READ_HIT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_READ_HIT",
+    "path": "dms/readership/read_hit/",
+    "pipe": "RAW.READERSHIP.PIPE_READ_HIT"
+  },
+  "REPORT": {
+    "domain": "READERSHIP",
+    "name": "REPORT",
+    "keys": [
+      "REPORT_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "REPORT_ID": "VARCHAR",
+      "REPORT_NAME": "VARCHAR",
+      "ANALYST_ID": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "READERSHIP",
+    "mode": "STREAM",
+    "hot": "REPORT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "REPORT",
+    "raw": "RAW.READERSHIP.REPORT",
+    "hot_table": "SILVER.READERSHIP.REPORT",
+    "cold": "SILVER.READERSHIP.REPORT_COLD",
+    "deleted": "SILVER.READERSHIP.REPORT_DELETED",
+    "stream": "RAW.READERSHIP.REPORT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_REPORT",
+    "path": "dms/readership/report/",
+    "pipe": "RAW.READERSHIP.PIPE_REPORT"
+  },
+  "ANALYST_COVERAGE": {
+    "domain": "READERSHIP",
+    "name": "ANALYST_COVERAGE",
+    "keys": [
+      "COVERAGE_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "COVERAGE_ID": "VARCHAR",
+      "ANALYST_ID": "VARCHAR",
+      "ANALYST_NAME": "VARCHAR",
+      "REPORT_ID": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "READERSHIP",
+    "mode": "STREAM",
+    "hot": "ANALYST_COVERAGE",
+    "source": "DMS",
+    "tier": false,
+    "entity": "ANALYST_COVERAGE",
+    "raw": "RAW.READERSHIP.ANALYST_COVERAGE",
+    "hot_table": "SILVER.READERSHIP.ANALYST_COVERAGE",
+    "cold": "SILVER.READERSHIP.ANALYST_COVERAGE_COLD",
+    "deleted": "SILVER.READERSHIP.ANALYST_COVERAGE_DELETED",
+    "stream": "RAW.READERSHIP.ANALYST_COVERAGE_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_ANALYST_COVERAGE",
+    "path": "dms/readership/analyst_coverage/",
+    "pipe": "RAW.READERSHIP.PIPE_ANALYST_COVERAGE"
+  },
+  "CONTACT_ENTITLEMENT": {
+    "domain": "READERSHIP",
+    "name": "CONTACT_ENTITLEMENT",
+    "keys": [
+      "ENTITLEMENT_ID"
+    ],
+    "event_date": "VALID_FROM",
+    "columns": {
+      "ENTITLEMENT_ID": "VARCHAR",
+      "CONTACT_ID": "VARCHAR",
+      "PLAN_ACTIVE": "BOOLEAN",
+      "VALID_FROM": "DATE",
+      "VALID_TO": "DATE"
+    },
+    "group": "READERSHIP",
+    "mode": "STREAM",
+    "hot": "CONTACT_ENTITLEMENT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "CONTACT_ENTITLEMENT",
+    "raw": "RAW.READERSHIP.CONTACT_ENTITLEMENT",
+    "hot_table": "SILVER.READERSHIP.CONTACT_ENTITLEMENT",
+    "cold": "SILVER.READERSHIP.CONTACT_ENTITLEMENT_COLD",
+    "deleted": "SILVER.READERSHIP.CONTACT_ENTITLEMENT_DELETED",
+    "stream": "RAW.READERSHIP.CONTACT_ENTITLEMENT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_CONTACT_ENTITLEMENT",
+    "path": "dms/readership/contact_entitlement/",
+    "pipe": "RAW.READERSHIP.PIPE_CONTACT_ENTITLEMENT"
+  },
+  "COMMISSION": {
+    "domain": "REVENUE",
+    "name": "COMMISSION",
+    "keys": [
+      "COMMISSION_ID"
+    ],
+    "event_date": "TRADE_DATE",
+    "columns": {
+      "COMMISSION_ID": "VARCHAR",
+      "FEE_TYPE_CODE": "VARCHAR",
+      "ALLOCATION_ID": "VARCHAR",
+      "CLIENT_ACCOUNT_ID": "VARCHAR",
+      "TRADE_DATE": "DATE",
+      "AMOUNT_LOCAL": "NUMBER(38,2)",
+      "CCY": "VARCHAR",
+      "GL_ACCOUNT_CODE": "VARCHAR",
+      "COST_CENTRE_CODE": "VARCHAR",
+      "LEGAL_ENTITY_CODE": "VARCHAR"
+    },
+    "group": "REVENUE",
+    "mode": "STREAM",
+    "hot": "COMMISSION_HOT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "COMMISSION",
+    "raw": "RAW.REVENUE.COMMISSION",
+    "hot_table": "SILVER.REVENUE.COMMISSION_HOT",
+    "cold": "SILVER.REVENUE.COMMISSION_HOT_COLD",
+    "deleted": "SILVER.REVENUE.COMMISSION_DELETED",
+    "stream": "RAW.REVENUE.COMMISSION_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_COMMISSION",
+    "path": "dms/revenue/commission/",
+    "pipe": "RAW.REVENUE.PIPE_COMMISSION"
+  },
+  "INVOICE": {
+    "domain": "REVENUE",
+    "name": "INVOICE",
+    "keys": [
+      "INVOICE_ID"
+    ],
+    "event_date": "BUSINESS_DATE",
+    "columns": {
+      "INVOICE_ID": "VARCHAR",
+      "CLIENT_ACCOUNT_ID": "VARCHAR",
+      "BUSINESS_DATE": "DATE",
+      "AMOUNT_LOCAL": "NUMBER(38,2)",
+      "CCY": "VARCHAR"
+    },
+    "group": "REVENUE",
+    "mode": "STREAM",
+    "hot": "INVOICE_HOT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "INVOICE",
+    "raw": "RAW.REVENUE.INVOICE",
+    "hot_table": "SILVER.REVENUE.INVOICE_HOT",
+    "cold": "SILVER.REVENUE.INVOICE_HOT_COLD",
+    "deleted": "SILVER.REVENUE.INVOICE_DELETED",
+    "stream": "RAW.REVENUE.INVOICE_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_INVOICE",
+    "path": "dms/revenue/invoice/",
+    "pipe": "RAW.REVENUE.PIPE_INVOICE"
+  },
+  "INVOICE_LINE": {
+    "domain": "REVENUE",
+    "name": "INVOICE_LINE",
+    "keys": [
+      "INVOICE_LINE_ID"
+    ],
+    "event_date": "BUSINESS_DATE",
+    "columns": {
+      "INVOICE_LINE_ID": "VARCHAR",
+      "INVOICE_ID": "VARCHAR",
+      "CLIENT_ACCOUNT_ID": "VARCHAR",
+      "BILLING_PLAN_ID": "VARCHAR",
+      "CYCLE_ID": "VARCHAR",
+      "BUSINESS_DATE": "DATE",
+      "BILLED_USD": "NUMBER(38,2)",
+      "BILLED_HIT_IDS": "VARCHAR"
+    },
+    "group": "REVENUE",
+    "mode": "STREAM",
+    "hot": "INVOICE_LINE_HOT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "INVOICE_LINE",
+    "raw": "RAW.REVENUE.INVOICE_LINE",
+    "hot_table": "SILVER.REVENUE.INVOICE_LINE_HOT",
+    "cold": "SILVER.REVENUE.INVOICE_LINE_HOT_COLD",
+    "deleted": "SILVER.REVENUE.INVOICE_LINE_DELETED",
+    "stream": "RAW.REVENUE.INVOICE_LINE_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_INVOICE_LINE",
+    "path": "dms/revenue/invoice_line/",
+    "pipe": "RAW.REVENUE.PIPE_INVOICE_LINE"
+  },
+  "BILLING_PLAN": {
+    "domain": "REVENUE",
+    "name": "BILLING_PLAN",
+    "keys": [
+      "BILLING_PLAN_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "BILLING_PLAN_ID": "VARCHAR",
+      "PRICE": "NUMBER(38,2)",
+      "COUNT_RULE": "VARCHAR",
+      "STATUS": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "REVENUE",
+    "mode": "STREAM",
+    "hot": "BILLING_PLAN",
+    "source": "DMS",
+    "tier": false,
+    "entity": "BILLING_PLAN",
+    "raw": "RAW.REVENUE.BILLING_PLAN",
+    "hot_table": "SILVER.REVENUE.BILLING_PLAN",
+    "cold": "SILVER.REVENUE.BILLING_PLAN_COLD",
+    "deleted": "SILVER.REVENUE.BILLING_PLAN_DELETED",
+    "stream": "RAW.REVENUE.BILLING_PLAN_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_BILLING_PLAN",
+    "path": "dms/revenue/billing_plan/",
+    "pipe": "RAW.REVENUE.PIPE_BILLING_PLAN"
+  },
+  "BILLING_CLIENT_ACCOUNT": {
+    "domain": "REVENUE",
+    "name": "CLIENT_ACCOUNT",
+    "keys": [
+      "ACCOUNT_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "ACCOUNT_ID": "VARCHAR",
+      "BILLING_ENTITY": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "REVENUE",
+    "mode": "STREAM",
+    "hot": "CLIENT_ACCOUNT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "BILLING_CLIENT_ACCOUNT",
+    "raw": "RAW.REVENUE.CLIENT_ACCOUNT",
+    "hot_table": "SILVER.REVENUE.CLIENT_ACCOUNT",
+    "cold": "SILVER.REVENUE.CLIENT_ACCOUNT_COLD",
+    "deleted": "SILVER.REVENUE.CLIENT_ACCOUNT_DELETED",
+    "stream": "RAW.REVENUE.CLIENT_ACCOUNT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_BILLING_CLIENT_ACCOUNT",
+    "path": "dms/revenue/client_account/",
+    "pipe": "RAW.REVENUE.PIPE_CLIENT_ACCOUNT"
+  },
+  "ACCOUNT": {
+    "domain": "CRM",
+    "name": "ACCOUNT",
+    "keys": [
+      "ACCOUNT_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "ACCOUNT_ID": "VARCHAR",
+      "NAME": "VARCHAR",
+      "SEGMENT__C": "VARCHAR",
+      "TIER__C": "VARCHAR",
+      "BILLING_COUNTRY": "VARCHAR",
+      "OWNER_ID": "VARCHAR",
+      "IS_DELETED": "BOOLEAN",
+      "LAST_MODIFIED_DATE": "TIMESTAMP_NTZ",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "SALESFORCE",
+    "mode": "STREAM",
+    "hot": "ACCOUNT",
+    "source": "APPFLOW",
+    "tier": false,
+    "entity": "ACCOUNT",
+    "raw": "RAW.CRM.ACCOUNT",
+    "hot_table": "SILVER.CRM.ACCOUNT",
+    "cold": "SILVER.CRM.ACCOUNT_COLD",
+    "deleted": "SILVER.CRM.ACCOUNT_DELETED",
+    "stream": "RAW.CRM.ACCOUNT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_ACCOUNT",
+    "path": "appflow/crm/account/",
+    "pipe": "RAW.CRM.PIPE_ACCOUNT"
+  },
+  "CONTACT": {
+    "domain": "CRM",
+    "name": "CONTACT",
+    "keys": [
+      "CONTACT_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "CONTACT_ID": "VARCHAR",
+      "ACCOUNT_ID": "VARCHAR",
+      "NAME": "VARCHAR",
+      "EMAIL": "VARCHAR",
+      "LAST_MODIFIED_TS": "TIMESTAMP_NTZ",
+      "IS_DELETED": "BOOLEAN",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "SALESFORCE",
+    "mode": "STREAM",
+    "hot": "CONTACT",
+    "source": "APPFLOW",
+    "tier": false,
+    "entity": "CONTACT",
+    "raw": "RAW.CRM.CONTACT",
+    "hot_table": "SILVER.CRM.CONTACT",
+    "cold": "SILVER.CRM.CONTACT_COLD",
+    "deleted": "SILVER.CRM.CONTACT_DELETED",
+    "stream": "RAW.CRM.CONTACT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_CONTACT",
+    "path": "appflow/crm/contact/",
+    "pipe": "RAW.CRM.PIPE_CONTACT"
+  },
+  "COVERAGE": {
+    "domain": "CRM",
+    "name": "COVERAGE",
+    "keys": [
+      "COVERAGE_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "COVERAGE_ID": "VARCHAR",
+      "ACCOUNT_ID": "VARCHAR",
+      "OWNER_ID": "VARCHAR",
+      "LAST_MODIFIED_TS": "TIMESTAMP_NTZ",
+      "IS_DELETED": "BOOLEAN",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "SALESFORCE",
+    "mode": "STREAM",
+    "hot": "COVERAGE",
+    "source": "APPFLOW",
+    "tier": false,
+    "entity": "COVERAGE",
+    "raw": "RAW.CRM.COVERAGE",
+    "hot_table": "SILVER.CRM.COVERAGE",
+    "cold": "SILVER.CRM.COVERAGE_COLD",
+    "deleted": "SILVER.CRM.COVERAGE_DELETED",
+    "stream": "RAW.CRM.COVERAGE_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_COVERAGE",
+    "path": "appflow/crm/coverage/",
+    "pipe": "RAW.CRM.PIPE_COVERAGE"
+  },
+  "GL_REVENUE": {
+    "domain": "FINANCE",
+    "name": "GL_REVENUE",
+    "keys": [
+      "GL_LINE_ID"
+    ],
+    "event_date": "BUSINESS_DATE",
+    "columns": {
+      "GL_LINE_ID": "VARCHAR",
+      "BUSINESS_DATE": "DATE",
+      "LEGAL_ENTITY_CODE": "VARCHAR",
+      "GL_ACCOUNT_CODE": "VARCHAR",
+      "COST_CENTRE_CODE": "VARCHAR",
+      "CCY": "VARCHAR",
+      "AMOUNT_LOCAL": "NUMBER(38,2)"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "GL_REVENUE",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "GL_REVENUE",
+    "raw": "RAW.FINANCE.GL_REVENUE",
+    "hot_table": "SILVER.FINANCE.GL_REVENUE",
+    "cold": "SILVER.FINANCE.GL_REVENUE_COLD",
+    "deleted": "SILVER.FINANCE.GL_REVENUE_DELETED",
+    "stream": "RAW.FINANCE.GL_REVENUE_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_GL_REVENUE",
+    "path": "finance/load/gl_revenue/",
+    "pipe": "RAW.FINANCE.PIPE_GL_REVENUE"
+  },
+  "FX_RATE_DAILY": {
+    "domain": "FINANCE",
+    "name": "FX_RATE_DAILY",
+    "keys": [
+      "CCY",
+      "RATE_DATE"
+    ],
+    "event_date": "RATE_DATE",
+    "columns": {
+      "CCY": "VARCHAR",
+      "RATE_DATE": "DATE",
+      "RATE_TO_USD": "NUMBER(38,10)"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "FX_RATE_DAILY",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "FX_RATE_DAILY",
+    "raw": "RAW.FINANCE.FX_RATE_DAILY",
+    "hot_table": "SILVER.FINANCE.FX_RATE_DAILY",
+    "cold": "SILVER.FINANCE.FX_RATE_DAILY_COLD",
+    "deleted": "SILVER.FINANCE.FX_RATE_DAILY_DELETED",
+    "stream": "RAW.FINANCE.FX_RATE_DAILY_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_FX_RATE_DAILY",
+    "path": "finance/load/fx_rate_daily/",
+    "pipe": "RAW.FINANCE.PIPE_FX_RATE_DAILY"
+  },
+  "COST_CENTRE_HIER": {
+    "domain": "FINANCE",
+    "name": "COST_CENTRE_HIER",
+    "keys": [
+      "COST_CENTRE_CODE"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "COST_CENTRE_CODE": "VARCHAR",
+      "PARENT_CODE": "VARCHAR",
+      "NAME": "VARCHAR",
+      "OWNER": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "COST_CENTRE_HIER",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "COST_CENTRE_HIER",
+    "raw": "RAW.FINANCE.COST_CENTRE_HIER",
+    "hot_table": "SILVER.FINANCE.COST_CENTRE_HIER",
+    "cold": "SILVER.FINANCE.COST_CENTRE_HIER_COLD",
+    "deleted": "SILVER.FINANCE.COST_CENTRE_HIER_DELETED",
+    "stream": "RAW.FINANCE.COST_CENTRE_HIER_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_COST_CENTRE_HIER",
+    "path": "finance/load/cost_centre_hier/",
+    "pipe": "RAW.FINANCE.PIPE_COST_CENTRE_HIER"
+  },
+  "LEGAL_ENTITY_HIER": {
+    "domain": "FINANCE",
+    "name": "LEGAL_ENTITY_HIER",
+    "keys": [
+      "LEGAL_ENTITY_CODE"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "LEGAL_ENTITY_CODE": "VARCHAR",
+      "PARENT_CODE": "VARCHAR",
+      "NAME": "VARCHAR",
+      "LEI": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "LEGAL_ENTITY_HIER",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "LEGAL_ENTITY_HIER",
+    "raw": "RAW.FINANCE.LEGAL_ENTITY_HIER",
+    "hot_table": "SILVER.FINANCE.LEGAL_ENTITY_HIER",
+    "cold": "SILVER.FINANCE.LEGAL_ENTITY_HIER_COLD",
+    "deleted": "SILVER.FINANCE.LEGAL_ENTITY_HIER_DELETED",
+    "stream": "RAW.FINANCE.LEGAL_ENTITY_HIER_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_LEGAL_ENTITY_HIER",
+    "path": "finance/load/legal_entity_hier/",
+    "pipe": "RAW.FINANCE.PIPE_LEGAL_ENTITY_HIER"
+  },
+  "GL_ACCOUNT": {
+    "domain": "FINANCE",
+    "name": "GL_ACCOUNT",
+    "keys": [
+      "GL_ACCOUNT_CODE"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "GL_ACCOUNT_CODE": "VARCHAR",
+      "MAPPING_GROUP": "VARCHAR",
+      "NAME": "VARCHAR",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "GL_ACCOUNT",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "GL_ACCOUNT",
+    "raw": "RAW.FINANCE.GL_ACCOUNT",
+    "hot_table": "SILVER.FINANCE.GL_ACCOUNT",
+    "cold": "SILVER.FINANCE.GL_ACCOUNT_COLD",
+    "deleted": "SILVER.FINANCE.GL_ACCOUNT_DELETED",
+    "stream": "RAW.FINANCE.GL_ACCOUNT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_GL_ACCOUNT",
+    "path": "finance/load/gl_account/",
+    "pipe": "RAW.FINANCE.PIPE_GL_ACCOUNT"
+  },
+  "CLIENT_OVERRIDE": {
+    "domain": "FINANCE",
+    "name": "CLIENT_OVERRIDE",
+    "keys": [
+      "OVERRIDE_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "OVERRIDE_ID": "VARCHAR",
+      "GOLDEN_CLIENT_ID": "VARCHAR",
+      "ATTRIBUTE": "VARCHAR",
+      "OVERRIDE_VALUE": "VARCHAR",
+      "STATUS": "VARCHAR",
+      "APPROVED_AT": "TIMESTAMP_NTZ",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "CLIENT_OVERRIDE",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "CLIENT_OVERRIDE",
+    "raw": "RAW.FINANCE.CLIENT_OVERRIDE",
+    "hot_table": "SILVER.FINANCE.CLIENT_OVERRIDE",
+    "cold": "SILVER.FINANCE.CLIENT_OVERRIDE_COLD",
+    "deleted": "SILVER.FINANCE.CLIENT_OVERRIDE_DELETED",
+    "stream": "RAW.FINANCE.CLIENT_OVERRIDE_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_CLIENT_OVERRIDE",
+    "path": "finance/load/client_override/",
+    "pipe": "RAW.FINANCE.PIPE_CLIENT_OVERRIDE"
+  },
+  "RESEARCH_BUDGET": {
+    "domain": "FINANCE",
+    "name": "RESEARCH_BUDGET",
+    "keys": [
+      "BUDGET_ID"
+    ],
+    "event_date": "BUSINESS_DATE",
+    "columns": {
+      "BUDGET_ID": "VARCHAR",
+      "GOLDEN_CLIENT_ID": "VARCHAR",
+      "BUSINESS_DATE": "DATE",
+      "BUDGET_USD": "NUMBER(38,2)"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "RESEARCH_BUDGET",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "RESEARCH_BUDGET",
+    "raw": "RAW.FINANCE.RESEARCH_BUDGET",
+    "hot_table": "SILVER.FINANCE.RESEARCH_BUDGET",
+    "cold": "SILVER.FINANCE.RESEARCH_BUDGET_COLD",
+    "deleted": "SILVER.FINANCE.RESEARCH_BUDGET_DELETED",
+    "stream": "RAW.FINANCE.RESEARCH_BUDGET_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_RESEARCH_BUDGET",
+    "path": "finance/load/research_budget/",
+    "pipe": "RAW.FINANCE.PIPE_RESEARCH_BUDGET"
+  },
+  "CONTROL_RESULT": {
+    "domain": "FINANCE",
+    "name": "CONTROL_RESULT",
+    "keys": [
+      "CONTROL_ID"
+    ],
+    "event_date": "BUSINESS_DATE",
+    "columns": {
+      "CONTROL_ID": "VARCHAR",
+      "BUSINESS_DATE": "DATE",
+      "ENTITY": "VARCHAR",
+      "ROW_COUNT": "NUMBER(38,0)",
+      "AMOUNT_TOTAL": "NUMBER(38,2)"
+    },
+    "group": "FINANCE",
+    "mode": "FILE",
+    "hot": "CONTROL_RESULT",
+    "source": "FINANCE",
+    "tier": false,
+    "entity": "CONTROL_RESULT",
+    "raw": "RAW.FINANCE.CONTROL_RESULT",
+    "hot_table": "SILVER.FINANCE.CONTROL_RESULT",
+    "cold": "SILVER.FINANCE.CONTROL_RESULT_COLD",
+    "deleted": "SILVER.FINANCE.CONTROL_RESULT_DELETED",
+    "stream": "RAW.FINANCE.CONTROL_RESULT_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_CONTROL_RESULT",
+    "path": "finance/load/control_result/",
+    "pipe": "RAW.FINANCE.PIPE_CONTROL_RESULT"
+  },
+  "COMMISSION_ALLOCATION": {
+    "domain": "REVENUE",
+    "name": "COMMISSION_ALLOCATION",
+    "keys": [
+      "ALLOCATION_ID",
+      "FEE_TYPE_CODE"
+    ],
+    "event_date": "TRADE_DATE",
+    "columns": {
+      "ALLOCATION_ID": "VARCHAR",
+      "FEE_TYPE_CODE": "VARCHAR",
+      "TRADE_DATE": "DATE",
+      "AMOUNT_LOCAL": "NUMBER(38,2)"
+    },
+    "group": "REVENUE",
+    "mode": "STREAM",
+    "hot": "COMMISSION_ALLOCATION_HOT",
+    "source": "DMS",
+    "tier": false,
+    "entity": "COMMISSION_ALLOCATION",
+    "raw": "RAW.REVENUE.COMMISSION_ALLOCATION",
+    "hot_table": "SILVER.REVENUE.COMMISSION_ALLOCATION_HOT",
+    "cold": "SILVER.REVENUE.COMMISSION_ALLOCATION_HOT_COLD",
+    "deleted": "SILVER.REVENUE.COMMISSION_ALLOCATION_DELETED",
+    "stream": "RAW.REVENUE.COMMISSION_ALLOCATION_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_COMMISSION_ALLOCATION",
+    "path": "dms/revenue/commission_allocation/",
+    "pipe": "RAW.REVENUE.PIPE_COMMISSION_ALLOCATION"
+  },
+  "SAME_AS": {
+    "domain": "CRM",
+    "name": "SAME_AS",
+    "keys": [
+      "SOURCE_CLIENT_ID"
+    ],
+    "event_date": "EVENT_DATE",
+    "columns": {
+      "SOURCE_CLIENT_ID": "VARCHAR",
+      "MASTER_CLIENT_ID": "VARCHAR",
+      "MATCH_METHOD": "VARCHAR",
+      "CONFIDENCE": "NUMBER(38,10)",
+      "APPROVED_BY": "VARCHAR",
+      "APPROVED_AT": "TIMESTAMP_NTZ",
+      "EVENT_DATE": "DATE"
+    },
+    "group": "SALESFORCE",
+    "mode": "STREAM",
+    "hot": "SAME_AS",
+    "source": "APPFLOW",
+    "tier": false,
+    "entity": "SAME_AS",
+    "raw": "RAW.CRM.SAME_AS",
+    "hot_table": "SILVER.CRM.SAME_AS",
+    "cold": "SILVER.CRM.SAME_AS_COLD",
+    "deleted": "SILVER.CRM.SAME_AS_DELETED",
+    "stream": "RAW.CRM.SAME_AS_STREAM",
+    "batch": "OPS.CONTROL.CDC_BATCH_SAME_AS",
+    "path": "appflow/crm/same_as/",
+    "pipe": "RAW.CRM.PIPE_SAME_AS"
+  }
+}

@@ -1,0 +1,1 @@
+CREATE OR REPLACE SEMANTIC VIEW SEMANTIC.SELF_SERVICE.SV_REVENUE_COMMISSION TABLES (f AS GOLD.REVENUE.FCT_COMMISSION_REVENUE PRIMARY KEY (commission_key)) DIMENSIONS(f.desk_id AS desk_id) METRICS(f.total AS sum(commission_usd)) COMMENT='Lab semantic view: validate grants before enabling AI';

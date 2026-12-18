@@ -1,0 +1,2 @@
+--  /  QA-14  /  Partly loaded finance file  /  CSV with 3 bad rows  /  File `QUARANTINED`; no row of it in SILVER; manifest mismatch alert  / 
+SELECT * FROM OPS.CONTROL.FILE_AUDIT WHERE status='QUARANTINED'; SELECT r.* FROM RAW.FINANCE.GL_REVENUE r JOIN OPS.CONTROL.FILE_AUDIT f ON f.stage_path=r.src_file JOIN SILVER.FINANCE.GL_REVENUE s ON r.gl_line_id=s.gl_line_id AND r.change_seq=s.change_seq WHERE f.status='QUARANTINED';

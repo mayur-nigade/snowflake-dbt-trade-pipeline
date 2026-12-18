@@ -1,0 +1,3 @@
+INSERT INTO RAW.TRADES.TRADE_EVENT (trade_event_id,trade_id,event_type,client_account_id,instrument_id,desk_code,legal_entity_code,trade_date,trade_ts,qty,px,ccy,notional,fees,commit_ts,change_seq,op,src_file,src_row,load_ts) SELECT column1,column2,column3,column4,column5,column6,column7,column8::date,column9::timestamp_ntz,column10,column11,column12,column13,column14,column15::timestamp_ntz,column16,column17,column18,column19,SYSDATE() FROM VALUES
+('T9','T9','ORDER','A100','INST-1','D1','LE1','2025-08-20','2025-08-20 09:00:00',1,950,'USD',950,0,'2026-12-17 11:40:00',140,'U','QA29/140',1,'2026-12-18 00:00:00');
+CALL OPS.CONTROL.SP_CDC_MERGE_GROUP('TRADES');

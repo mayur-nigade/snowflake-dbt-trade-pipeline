@@ -1,0 +1,1 @@
+Fresh lab uses the ordered SQL runbook. Existing bank migration from v4.12 is provided in reference/cutover_existing_platform.sql for review only; it must not run against fresh trial. For releases with schemachange, copy reviewed numbered pre and repeatable post scripts, use OPS.SCHEMACHANGE.CHANGE_HISTORY and suspend graphs before changes.

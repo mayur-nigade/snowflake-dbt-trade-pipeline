@@ -1,0 +1,7 @@
+INSERT INTO RAW.CRM.ACCOUNT (account_id,name,segment__c,tier__c,billing_country,owner_id,is_deleted,last_modified_date,event_date,commit_ts,change_seq,op,src_file,src_row,load_ts) SELECT 'A100','Acme Pension Fund','AM','1','US','QA',FALSE,'2026-09-01'::timestamp_ntz,'2026-09-01'::date,'2026-09-01'::timestamp_ntz,1,'I','QA29/baseline',1,SYSDATE();
+INSERT INTO RAW.CRM.SAME_AS (source_client_id,master_client_id,match_method,confidence,approved_by,approved_at,event_date,commit_ts,change_seq,op,src_file,src_row,load_ts) SELECT 'TRD:A100','SF:A100','SAME_AS',1,'QA','2026-09-01'::timestamp_ntz,'2026-09-01'::date,'2026-09-01'::timestamp_ntz,1,'I','QA29/baseline',2,SYSDATE();
+CALL OPS.CONTROL.SP_CDC_MERGE_GROUP('SALESFORCE');
+INSERT INTO RAW.TRADES.TRADE_EVENT (trade_event_id,trade_id,event_type,client_account_id,instrument_id,desk_code,legal_entity_code,trade_date,trade_ts,qty,px,ccy,notional,fees,commit_ts,change_seq,op,src_file,src_row,load_ts) SELECT column1,column2,column3,column4,column5,column6,column7,column8::date,column9::timestamp_ntz,column10,column11,column12,column13,column14,column15::timestamp_ntz,column16,column17,column18,column19,SYSDATE() FROM VALUES
+('T4','T4','ORDER','A100','INST-1','D1','LE1','2026-09-10','2026-09-10 09:00:00',1,500,'USD',500,0,'2026-09-10 14:00:00',50,'I','QA29/50',1,'2026-12-18 00:00:00'),
+('T9','T9','ORDER','A100','INST-1','D1','LE1','2025-08-20','2025-08-20 09:00:00',1,900,'USD',900,0,'2025-08-20 14:00:00',60,'I','QA29/60',1,'2026-12-18 00:00:00');
+CALL OPS.CONTROL.SP_CDC_MERGE_GROUP('TRADES');

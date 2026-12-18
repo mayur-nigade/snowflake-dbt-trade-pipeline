@@ -1,0 +1,94 @@
+snapshots:
+- name: snp_sf_account
+  relation: source('silver_crm','account')
+  config:
+    unique_key: account_id
+    strategy: timestamp
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    updated_at: last_modified_date
+- name: snp_sf_contact
+  relation: source('silver_crm','contact')
+  config:
+    unique_key: contact_id
+    strategy: timestamp
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    updated_at: last_modified_ts
+- name: snp_sf_coverage
+  relation: source('silver_crm','coverage')
+  config:
+    unique_key: coverage_id
+    strategy: timestamp
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    updated_at: last_modified_ts
+- name: snp_billing_plan
+  relation: source('silver_revenue','billing_plan')
+  config:
+    unique_key: billing_plan_id
+    strategy: check
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    check_cols:
+    - price
+    - count_rule
+    - status
+- name: snp_cost_centre
+  relation: source('silver_finance','cost_centre_hier')
+  config:
+    unique_key: cost_centre_code
+    strategy: check
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    check_cols:
+    - parent_code
+    - name
+    - owner
+- name: snp_legal_entity
+  relation: source('silver_finance','legal_entity_hier')
+  config:
+    unique_key: legal_entity_code
+    strategy: check
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    check_cols:
+    - parent_code
+    - name
+    - lei
+- name: snp_gl_account
+  relation: source('silver_finance','gl_account')
+  config:
+    unique_key: gl_account_code
+    strategy: check
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    check_cols:
+    - mapping_group
+    - name
+- name: snp_analyst_coverage
+  relation: source('silver_readership','analyst_coverage')
+  config:
+    unique_key: coverage_id
+    strategy: timestamp
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    updated_at: commit_ts
+- name: snp_instrument
+  relation: source('silver_trades','instrument')
+  config:
+    unique_key: instrument_id
+    strategy: timestamp
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    updated_at: commit_ts
+- name: snp_client_xref
+  relation: ref('int_client__xref')
+  config:
+    unique_key: source_client_id
+    strategy: check
+    hard_deletes: invalidate
+    dbt_valid_to_current: to_timestamp_ntz('9999-12-31')
+    check_cols:
+    - golden_client_id
+    - match_method

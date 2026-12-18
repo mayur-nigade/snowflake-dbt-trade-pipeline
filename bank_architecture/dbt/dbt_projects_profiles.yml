@@ -1,0 +1,6 @@
+# dbt_projects_profiles.yml (dbt project object)
+bank_dp:
+  target: prod
+  outputs:
+    test: {type: snowflake, account: placeholder, user: placeholder, role: ACCOUNTADMIN, warehouse: WH_TRANSFORM, database: SILVER, schema: DBT_RUN, threads: 2}
+    prod: {type: snowflake, account: placeholder, user: placeholder, role: ACCOUNTADMIN, warehouse: WH_TRANSFORM, database: SILVER, schema: DBT_RUN, threads: 2}

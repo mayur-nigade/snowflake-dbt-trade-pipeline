@@ -1,0 +1,12 @@
+{
+  "BucketName": "omera-ib-trade-lake",
+  "BucketFolder": "landingzone/bank_dp/dms",
+  "DataFormat": "parquet",
+  "ParquetVersion": "parquet-2-0",
+  "TimestampColumnName": "commit_ts",
+  "IncludeOpForFullLoad": true,
+  "CdcMaxBatchInterval": 300,
+  "CdcMinFileSize": 64000,
+  "DatePartitionEnabled": true,
+  "EncryptionMode": "SSE_S3"
+}

@@ -1,0 +1,24 @@
+bank_dp:
+  target: prod
+  outputs:
+    prod: &base
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      authenticator: snowflake_jwt
+      private_key_path: "{{ env_var('SNOWFLAKE_PRIVATE_KEY_PATH') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE','ACCOUNTADMIN') }}"
+      warehouse: WH_TRANSFORM
+      database: SILVER
+      schema: DBT_RUN
+      threads: 2
+    test:
+      <<: *base
+    dev:
+      <<: *base
+      schema: "DBT_{{ env_var('USER_SHORT','DEV') | upper }}"
+    ci:
+      <<: *base
+      role: SR_DBT_CI
+      database: "CI_MR{{ env_var('CI_MERGE_REQUEST_IID','0') }}"
+      schema: CI

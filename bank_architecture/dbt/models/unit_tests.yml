@@ -1,0 +1,35 @@
+unit_tests:
+  - name: billable_first_eligible_read_counts            # C6.5
+    model: int_research__billable_reads
+    given:
+      - input: ref('int_research__classified_reads')
+        rows:
+          - {hit_id: 1, contact_id: 10, report_id: 7, read_date: '2026-11-03', read_ts_utc: '2026-11-03 19:00:00', is_scanner: true,  is_internal: false}
+          - {hit_id: 2, contact_id: 10, report_id: 7, read_date: '2026-11-03', read_ts_utc: '2026-11-03 19:00:30', is_scanner: false, is_internal: false}
+          - {hit_id: 3, contact_id: 10, report_id: 7, read_date: '2026-11-03', read_ts_utc: '2026-11-03 20:00:00', is_scanner: false, is_internal: false}
+          - {hit_id: 4, contact_id: 12, report_id: 7, read_date: '2026-11-03', read_ts_utc: '2026-11-03 19:05:00', is_scanner: false, is_internal: true}
+          - {hit_id: 5, contact_id: 13, report_id: 7, read_date: '2026-11-03', read_ts_utc: '2026-11-03 19:06:00', is_scanner: false, is_internal: false}
+      - input: ref('int_research__entitled_contacts')
+        rows:
+          - {contact_id: 10, plan_active: true, valid_from: '2026-01-01', valid_to: '9999-12-31'}
+          - {contact_id: 12, plan_active: true, valid_from: '2026-01-01', valid_to: '9999-12-31'}
+    expect:
+      rows:
+        - {hit_id: 1, is_billable: false}   # scanner
+        - {hit_id: 2, is_billable: true}    # first eligible read of the day
+        - {hit_id: 3, is_billable: false}   # second read same contact, report, day
+        - {hit_id: 4, is_billable: false}   # internal
+        - {hit_id: 5, is_billable: false}   # no entitlement: kept, not billable (left join)
+  - name: sat_keeps_intermediate_changes                  # C10.1
+    model: sat_client_salesforce
+    overrides: {macros: {is_incremental: false}}
+    given:
+      - input: ref('stg_salesforce__account_history')
+        rows:
+          - {account_id: 'A1', account_name: 'Acme', segment: 'HF', tier: '1', billing_country: 'US', owner_id: 'u1', last_modified_ts: '2026-11-01 09:00:00', load_ts: '2026-11-02 01:00:00', src_file: 'f1', src_row: 1}
+          - {account_id: 'A1', account_name: 'Acme', segment: 'AM', tier: '1', billing_country: 'US', owner_id: 'u1', last_modified_ts: '2026-11-01 12:00:00', load_ts: '2026-11-02 01:00:00', src_file: 'f1', src_row: 2}
+          - {account_id: 'A1', account_name: 'Acme', segment: 'AM', tier: '1', billing_country: 'US', owner_id: 'u1', last_modified_ts: '2026-11-01 12:00:00', load_ts: '2026-11-03 01:00:00', src_file: 'f2', src_row: 1}
+    expect:
+      rows:
+        - {segment: 'HF', effective_ts: '2026-11-01 09:00:00'}
+        - {segment: 'AM', effective_ts: '2026-11-01 12:00:00'}

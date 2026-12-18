@@ -1,0 +1,2 @@
+{{ config(tags=['conformed_keys']) }}
+select abs(hash(gl_account_code,dbt_valid_from)) gl_account_key,gl_account_code,name,mapping_group,dbt_valid_from valid_from,coalesce(dbt_valid_to,'9999-12-31'::timestamp_ntz) valid_to, coalesce(dbt_valid_to,'9999-12-31'::timestamp_ntz)='9999-12-31'::timestamp_ntz is_current from {{ ref('snp_gl_account') }} qualify row_number() over(partition by gl_account_code,dbt_valid_from order by dbt_scd_id)=1

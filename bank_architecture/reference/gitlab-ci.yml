@@ -1,0 +1,44 @@
+stages: [lint, compile, build_test, deploy_test, deploy_prod, cleanup]
+default:
+  image: registry.bank.example/data/dp-ci:1.9.8
+  tags: [dp-runner]
+variables:
+  DBT_PROFILES_DIR: "$CI_PROJECT_DIR/dbt"
+  SNOWFLAKE_PRIVATE_KEY_PATH: "$CI_PROJECT_DIR/.key.p8"
+.mr: {rules: [{if: '$CI_PIPELINE_SOURCE == "merge_request_event"'}]}
+lint:
+  stage: lint
+  extends: .mr
+  script: [sqlfluff lint dbt/models, yamllint -c .yamllint dbt, ci/run_evaluator.sh]
+compile:
+  stage: compile
+  extends: .mr
+  script: [cd dbt && dbt parse --target ci && dbt compile --target ci && cd .., python ci/check_cross_group_refs.py, ci/check_schemachange_order.sh]
+build_on_clone:
+  stage: build_test
+  extends: .mr
+  resource_group: "mr-$CI_MERGE_REQUEST_IID"          # one build per MR at a time: they share CI_MR<iid>
+  script: [ci/create_clone.sh, ci/slim_ci.sh, ci/policy_tests.sh, python ci/data_diff.py]
+  artifacts: {paths: [dbt/target/run_results.json, diff_report.md], when: always, expire_in: 30 days}
+deploy_test:
+  stage: deploy_test
+  rules: [{if: '$CI_COMMIT_BRANCH == "develop"'}]
+  environment: {name: test}
+  resource_group: test
+  script: [ci/release.sh test, ci/qa_packs.sh test]
+deploy_prod:
+  stage: deploy_prod
+  rules: [{if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/', when: manual}]
+  environment: {name: production}
+  resource_group: production
+  script: [ci/check_change.sh, ci/release.sh prod]
+rollback_prod_data:
+  stage: deploy_prod
+  rules: [{if: '$CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+$/', when: manual}]
+  environment: {name: production}
+  resource_group: production
+  script: [ci/rollback_data.sh prod "$CI_COMMIT_TAG"]
+cleanup_clone:
+  stage: cleanup
+  rules: [{if: '$CI_PIPELINE_SOURCE == "merge_request_event"', when: always}]
+  script: [ci/drop_clone.sh]

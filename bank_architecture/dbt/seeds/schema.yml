@@ -1,0 +1,11 @@
+seeds:
+  - name: seed_fiscal_calendar
+    config:
+      column_types:
+        calendar_date: date
+        fiscal_year: number(38,0)
+        fiscal_quarter: varchar
+        fiscal_period: varchar
+  - name: seed_scanner_networks
+    config:
+      column_types: {pattern: varchar, pattern_type: varchar, valid_from: date}

@@ -1,0 +1,15 @@
+exposures:
+  - name: cognos_monthly_revenue_by_client
+    type: dashboard
+    owner: {name: Finance Reporting, email: finance-reporting@bank.example}
+    maturity: high
+    depends_on: [ref('agg_revenue_client_daily'), ref('dim_client')]
+  - name: quicksight_research_readership
+    type: dashboard
+    owner: {name: Research Operations, email: research-ops@bank.example}
+    depends_on: [ref('fct_research_readership'), ref('dct_readership_summary')]
+  - name: cortex_sv_research_billing
+    type: application
+    description: Cortex Analyst semantic view (controlled UAT).
+    owner: {name: Data Platform, email: data-platform@bank.example}
+    depends_on: [ref('fct_research_readership'), ref('fct_research_billing_line'), ref('dim_client')]

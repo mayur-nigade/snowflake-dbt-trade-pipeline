@@ -1,0 +1,133 @@
+sources:
+- name: silver_trades
+  database: SILVER
+  schema: TRADES
+  tables:
+  - name: trade_event_hot
+    columns:
+    - name: trade_event_id
+      data_tests:
+      - unique
+      - not_null
+  - name: trade_event_cold
+  - name: trade_event_deleted
+  - name: allocation_hot
+  - name: allocation_deleted
+  - name: booking_hot
+  - name: instrument
+  - name: booking_deleted
+  - name: instrument_deleted
+  - name: client_account
+  - name: client_account_deleted
+- name: silver_readership
+  database: SILVER
+  schema: READERSHIP
+  tables:
+  - name: read_hit_hot
+  - name: read_hit_deleted
+  - name: report
+  - name: analyst_coverage
+  - name: contact_entitlement
+  - name: report_deleted
+  - name: analyst_coverage_deleted
+  - name: contact_entitlement_deleted
+- name: silver_revenue
+  database: SILVER
+  schema: REVENUE
+  tables:
+  - name: commission_hot
+  - name: commission_deleted
+  - name: billing_plan
+  - name: invoice_hot
+  - name: invoice_line_hot
+  - name: client_account
+  - name: invoice_deleted
+  - name: invoice_line_deleted
+  - name: billing_plan_deleted
+  - name: client_account_deleted
+  - name: commission_allocation_hot
+  - name: commission_allocation_deleted
+- name: silver_crm
+  database: SILVER
+  schema: CRM
+  tables:
+  - name: account
+  - name: contact
+  - name: coverage
+  - name: account_deleted
+  - name: contact_deleted
+  - name: coverage_deleted
+  - name: same_as
+  - name: same_as_deleted
+- name: silver_finance
+  database: SILVER
+  schema: FINANCE
+  tables:
+  - name: gl_revenue
+  - name: fx_rate_daily
+  - name: cost_centre_hier
+  - name: legal_entity_hier
+  - name: gl_account
+  - name: client_override
+  - name: gl_revenue_deleted
+  - name: fx_rate_daily_deleted
+  - name: cost_centre_hier_deleted
+  - name: legal_entity_hier_deleted
+  - name: gl_account_deleted
+  - name: client_override_deleted
+  - name: research_budget
+  - name: research_budget_deleted
+  - name: control_result
+  - name: control_result_deleted
+- name: raw_crm
+  database: RAW
+  schema: CRM
+  tables:
+  - name: account
+- name: raw_trades
+  database: RAW
+  schema: TRADES
+  tables:
+  - name: client_account
+- name: raw_revenue
+  database: RAW
+  schema: REVENUE
+  tables:
+  - name: client_account
+- name: gold_published
+  database: GOLD
+  schema: TRADES
+  tables:
+  - name: fct_trade_cold
+- name: gold_conformed
+  database: GOLD
+  schema: CONFORMED
+  tables:
+  - name: dim_client_current
+- name: ops_cdc
+  database: OPS
+  schema: MONITOR
+  tables:
+  - name: late_correction_log
+  - name: merge_run_log
+- name: ops_heartbeat
+  database: OPS
+  schema: MONITOR
+  loaded_at_field: last_success_at
+  tables:
+  - name: v_hb_trades
+    freshness:
+      warn_after:
+        count: 75
+        period: minute
+      error_after:
+        count: 120
+        period: minute
+  - name: v_hb_daily
+    freshness:
+      warn_after:
+        count: 26
+        period: hour
+      error_after:
+        count: 30
+        period: hour

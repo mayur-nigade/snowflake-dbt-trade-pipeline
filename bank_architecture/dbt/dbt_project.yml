@@ -1,0 +1,145 @@
+name: bank_dp
+version: 4.13.0
+profile: bank_dp
+config-version: 2
+require-dbt-version:
+- '>=1.9.0'
+- <1.10.0
+model-paths:
+- models
+snapshot-paths:
+- snapshots
+seed-paths:
+- seeds
+macro-paths:
+- macros
+test-paths:
+- tests
+packages-install-path: dbt_packages
+vars:
+  lookback_days: 3
+  close_mode: false
+  close_period: null
+  recon_severity: warn
+  run_group: adhoc
+  dbt_warehouse: WH_TRANSFORM
+  fx_max_stale_days: 5
+  fx_restate_days: 35
+  scanner_open_seconds: 5
+  billing_tz: America/New_York
+  backfill_mode: false
+  enable_governance: false
+on-run-start:
+- '{{ log_invocation_start() }}'
+on-run-end:
+- '{{ log_dbt_results(results) }}'
+models:
+  bank_dp:
+    +persist_docs:
+      relation: true
+      columns: true
+    +snowflake_warehouse: '{{ var(''dbt_warehouse'') }}'
+    +post-hook:
+    - '{{ apply_column_tags() }}'
+    - '{{ grant_db_role() }}'
+    staging:
+      +materialized: view
+      +database: SILVER
+      +schema: STG
+      +tags:
+      - staging
+    intermediate:
+      +materialized: ephemeral
+      +database: SILVER
+      +schema: INT
+      +access: protected
+      trades:
+        +group: trades
+      research:
+        +group: research
+      revenue:
+        +group: revenue
+      finance:
+        +group: finance
+      client:
+        +group: client
+    vault:
+      +materialized: incremental
+      +incremental_strategy: append
+      +database: SILVER
+      +schema: VAULT
+      +group: client
+      +access: protected
+      +tags:
+      - daily
+      +on_schema_change: fail
+    marts:
+      +database: GOLD
+      +materialized: table
+      +contract:
+        enforced: false
+      +on_schema_change: fail
+      +access: public
+      trades:
+        +schema: TRADES
+        +tags:
+        - hourly_trades
+        +group: trades
+      research:
+        +schema: RESEARCH
+        +tags:
+        - daily
+        +group: research
+      revenue:
+        +schema: REVENUE
+        +tags:
+        - daily
+        +group: revenue
+      finance:
+        +schema: FINANCE
+        +tags:
+        - daily
+        - month_end
+        +group: finance
+      conformed:
+        +schema: CONFORMED
+        +tags:
+        - daily
+        +group: client
+      recon:
+        +schema: RECON
+        +tags:
+        - daily
+        +group: finance
+      audit:
+        +schema: AUDIT
+        +tags:
+        - daily
+        +group: finance
+      dynamic:
+        +materialized: dynamic_table
+        +contract:
+          enforced: false
+    semantic:
+      +materialized: view
+      +secure: true
+      +database: SEMANTIC
+      +tags:
+      - semantic
+  dbt_project_evaluator:
+    +enabled: '{{ target.name in [''dev'', ''ci''] }}'
+snapshots:
+  bank_dp:
+    +database: SILVER
+    +schema: SNAPSHOTS
+    +tags:
+    - daily
+seeds:
+  bank_dp:
+    +database: SILVER
+    +schema: REF
+    +quote_columns: false
+data_tests:
+  bank_dp:
+    +database: GOLD
+    +schema: TEST_FAILURES

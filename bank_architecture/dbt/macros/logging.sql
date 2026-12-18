@@ -40,7 +40,7 @@
   {%- do run_query("update " ~ ops_relation('DBT_INVOCATION') ~ " i set ended_at = current_timestamp(),"
        ~ " status = iff(s.bad = 0, 'SUCCESS', 'FAILED'), models_ok = s.models_ok, models_error = s.models_error,"
        ~ " tests_pass = s.tests_pass, tests_warn = s.tests_warn, tests_error = s.tests_error, skipped = s.skipped"
-       ~ " from (select count_if(status in ('error', 'fail', 'skipped')) bad,"
+       ~ " from (select coalesce(count_if(status in ('error', 'fail', 'skipped')),0) bad,"
        ~ " count_if(resource_type = 'model' and status = 'success') models_ok,"
        ~ " count_if(resource_type = 'model' and status = 'error') models_error,"
        ~ " count_if(resource_type = 'test' and status = 'pass') tests_pass,"

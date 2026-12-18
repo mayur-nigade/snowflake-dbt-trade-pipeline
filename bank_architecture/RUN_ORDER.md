@@ -7,7 +7,7 @@ Execute individual files in Snowsight using ACCOUNTADMIN; run selected command-l
 | 0 | sql/00_setup/00_preflight.sql | check name collisions, integrations and roles. STOP if an unrelated RAW/SILVER/GOLD/OPS database exists. Check region/account. |
 | 1 | sql/00_setup/01_databases.sql, 02_control.sql | exact schemas and control tables; SHOW DATABASES / WAREHOUSES; XSMALL and 60s. |
 | 2 | sql/01_aws/01_stage.sql | reuse OMERA_S3_INT; verify LIST. If role assume fails, DESC integration and compare current IAM trust principal and external ID. Never replace integration. |
-| 3 | sql/02_raw/01_entities.sql, 02_config.sql | creates all named source objects and config. SELECT entity,raw_table,pipe_name,key_cols,batch_mode FROM OPS.CONTROL.CDC_TABLE_CONFIG. |
+| 3 | sql/02_raw/01_entities.sql, 01b_batch_upgrade.sql, 02_config.sql | creates all named source objects and config. SELECT entity,raw_table,pipe_name,key_cols,batch_mode FROM OPS.CONTROL.CDC_TABLE_CONFIG. |
 | 4 | choose Iceberg: sql/01_aws/02_iceberg_volume.sql then sql/02_raw/03_cold_iceberg.sql; OR 03b_native_cold_training_only.sql | approval gate; verify actual role and external volume trust. Native fallback intentionally not Iceberg. |
 | 5 | sql/02_raw/04_silver_union.sql, 05_ingestion_procedures.sql, 06_create_all_pipes.sql | generates Snowpipe via metadata. SHOW PIPES IN ACCOUNT. Pipes AUTO_INGEST FALSE. |
 | 6 | sql/03_cdc/01_merge.sql, 02_group.sql, 03_recover.sql, 04_heartbeat_and_checks.sql | transactional batch, version guard, locks, tombstones. SHOW PROCEDURES IN SCHEMA OPS.CONTROL. |

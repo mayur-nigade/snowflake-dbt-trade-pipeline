@@ -1,7 +1,8 @@
 CREATE OR REPLACE PROCEDURE OPS.CONTROL.SP_RECOVER_STREAM(P_ENTITY STRING)
 RETURNS STRING LANGUAGE SQL EXECUTE AS OWNER AS
 $$
-DECLARE strm STRING; raw STRING; grp STRING; bmode STRING; from_ts TIMESTAMP_NTZ; token STRING DEFAULT UUID_STRING();
+DECLARE
+  dyn_sql STRING; strm STRING; raw STRING; grp STRING; bmode STRING; from_ts TIMESTAMP_NTZ; token STRING DEFAULT UUID_STRING();
   lock_busy EXCEPTION (-20003, 'group lock busy');
 BEGIN
   SELECT stream_name, raw_table, schedule_group,batch_mode INTO :strm, :raw, :grp,:bmode
@@ -11,7 +12,8 @@ BEGIN
   IF (SQLROWCOUNT = 0) THEN RAISE lock_busy; END IF;
 
   -- 1. a stale stream cannot be repaired; recreate it so it tracks changes from now on
-  EXECUTE IMMEDIATE 'CREATE OR REPLACE STREAM ' || strm || ' ON TABLE ' || raw || ' APPEND_ONLY = TRUE';
+  dyn_sql := 'CREATE OR REPLACE STREAM ' || strm || ' ON TABLE ' || raw || ' APPEND_ONLY = TRUE';
+  EXECUTE IMMEDIATE :dyn_sql;
   -- 2. replay every RAW row loaded after the last successful merge (1 hour margin); overlaps are no-ops
   SELECT COALESCE(DATEADD(hour, -1, MAX(max_raw_load_ts)), '1900-01-01'::TIMESTAMP_NTZ) INTO :from_ts
     FROM OPS.MONITOR.MERGE_RUN_LOG WHERE entity = :P_ENTITY AND status = 'SUCCESS';

@@ -68,29 +68,34 @@ CREATE OR REPLACE PROCEDURE OPS.CONTROL.SP_ARCHIVE_COPY(P_RUN STRING, P_HOT STRI
                                                         P_KEY STRING, P_DATE_COL STRING, P_WM DATE)
 RETURNS STRING LANGUAGE SQL EXECUTE AS OWNER AS
 $$
-DECLARE cols STRING; set_list STRING; vals STRING; wm_lit STRING;
+DECLARE
+  dyn_sql STRING; cols STRING; set_list STRING; vals STRING; wm_lit STRING;
 BEGIN
   wm_lit := '''' || TO_VARCHAR(P_WM, 'YYYY-MM-DD') || '''::DATE';
   -- hot and cold tables of a pair have the same columns (7.1); read them from the cold table's database
-  LET rs RESULTSET := (EXECUTE IMMEDIATE
-       'SELECT LISTAGG(column_name, '', '') WITHIN GROUP (ORDER BY ordinal_position),'
+  dyn_sql := 'SELECT LISTAGG(column_name, '', '') WITHIN GROUP (ORDER BY ordinal_position),'
     || ' LISTAGG(column_name || '' = b.'' || column_name, '', '') WITHIN GROUP (ORDER BY ordinal_position),'
     || ' LISTAGG(''b.'' || column_name, '', '') WITHIN GROUP (ORDER BY ordinal_position)'
     || ' FROM ' || SPLIT_PART(P_COLD, '.', 1) || '.INFORMATION_SCHEMA.COLUMNS'
-    || ' WHERE table_schema = ''' || SPLIT_PART(P_COLD, '.', 2) || ''' AND table_name = ''' || SPLIT_PART(P_COLD, '.', 3) || '''');
+    || ' WHERE table_schema = ''' || SPLIT_PART(P_COLD, '.', 2) || ''' AND table_name = ''' || SPLIT_PART(P_COLD, '.', 3) || '''';
+  LET rs RESULTSET := (EXECUTE IMMEDIATE :dyn_sql);
   LET c1 CURSOR FOR rs;
   OPEN c1; FETCH c1 INTO cols, set_list, vals; CLOSE c1;
-  EXECUTE IMMEDIATE 'DELETE FROM ' || P_BATCH;
-  EXECUTE IMMEDIATE 'INSERT INTO ' || P_BATCH || ' SELECT * FROM ' || P_HOT || ' WHERE ' || P_DATE_COL || ' < ' || wm_lit;
-  EXECUTE IMMEDIATE 'MERGE INTO ' || P_COLD || ' t USING ' || P_BATCH || ' b ON t.' || P_KEY || ' = b.' || P_KEY
+  dyn_sql := 'DELETE FROM ' || P_BATCH;
+  EXECUTE IMMEDIATE :dyn_sql;
+  dyn_sql := 'INSERT INTO ' || P_BATCH || ' SELECT * FROM ' || P_HOT || ' WHERE ' || P_DATE_COL || ' < ' || wm_lit;
+  EXECUTE IMMEDIATE :dyn_sql;
+  dyn_sql := 'MERGE INTO ' || P_COLD || ' t USING ' || P_BATCH || ' b ON t.' || P_KEY || ' = b.' || P_KEY
     || ' WHEN MATCHED AND (b.commit_ts > t.commit_ts OR (b.commit_ts = t.commit_ts AND b.change_seq > t.change_seq))'
     || ' THEN UPDATE SET ' || set_list
     || ' WHEN NOT MATCHED THEN INSERT (' || cols || ') VALUES (' || vals || ')';
-  EXECUTE IMMEDIATE 'INSERT INTO OPS.MONITOR.ARCHIVE_VERIFY (run_id, entity, event_date, batch_rows, cold_rows_ok)'
+  EXECUTE IMMEDIATE :dyn_sql;
+  dyn_sql := 'INSERT INTO OPS.MONITOR.ARCHIVE_VERIFY (run_id, entity, event_date, batch_rows, cold_rows_ok)'
     || ' SELECT ''' || P_RUN || ''', ''' || P_HOT || ''', b.' || P_DATE_COL || ', COUNT(*),'
     || ' COUNT_IF(t.commit_ts > b.commit_ts OR (t.commit_ts = b.commit_ts AND t.change_seq >= b.change_seq))'
     || ' FROM ' || P_BATCH || ' b LEFT JOIN ' || P_COLD || ' t ON t.' || P_KEY || ' = b.' || P_KEY
     || ' GROUP BY b.' || P_DATE_COL;
+  EXECUTE IMMEDIATE :dyn_sql;
   RETURN 'OK';
 END;
 $$;

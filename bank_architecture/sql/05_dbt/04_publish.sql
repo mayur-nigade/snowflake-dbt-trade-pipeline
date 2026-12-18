@@ -2,6 +2,7 @@ CREATE OR REPLACE PROCEDURE OPS.DBT.SP_PUBLISH(P_RUN_GROUP STRING)
 RETURNS STRING LANGUAGE SQL EXECUTE AS OWNER AS
 $$
 DECLARE
+  dyn_sql STRING;
   pub_id STRING DEFAULT UUID_STRING();
   started TIMESTAMP_LTZ DEFAULT CURRENT_TIMESTAMP();
   last_pub TIMESTAMP_LTZ; latest_status STRING; latest_id STRING; latest_count NUMBER; n_nodes NUMBER; n_bad NUMBER; n_tab NUMBER DEFAULT 0; hwm TIMESTAMP_NTZ;
@@ -22,13 +23,13 @@ BEGIN
      WHERE i.run_group = :P_RUN_GROUP AND i.started_at > :last_pub AND i.status <> 'RUNNING'
     QUALIFY ROW_NUMBER() OVER (PARTITION BY r.unique_id ORDER BY r.logged_at DESC) = 1;
 
-  SELECT COUNT(*), COUNT_IF(status IN ('error', 'fail', 'skipped')) INTO :n_nodes, :n_bad FROM OPS.DBT.TMP_PUB_NODES;
+  SELECT COUNT(*), COALESCE(COUNT_IF(status IN ('error', 'fail', 'skipped')),0) INTO :n_nodes, :n_bad FROM OPS.DBT.TMP_PUB_NODES;
   IF (n_nodes = 0) THEN
     INSERT INTO OPS.DBT.PUBLISH_LOG (publish_id, run_group, status, started_at, ended_at)
       VALUES (:pub_id, :P_RUN_GROUP, 'NOTHING_TO_PUBLISH', :started, CURRENT_TIMESTAMP());
     RETURN 'NOTHING_TO_PUBLISH';
   END IF;
-  SELECT :n_bad + COUNT(*) INTO :n_bad FROM OPS.CONTROL.PUBLISH_EXPECTED e WHERE e.run_group=:P_RUN_GROUP
+  SELECT COALESCE(:n_bad,0) + COUNT(*) INTO :n_bad FROM OPS.CONTROL.PUBLISH_EXPECTED e WHERE e.run_group=:P_RUN_GROUP
     AND NOT EXISTS(SELECT 1 FROM OPS.DBT.TMP_PUB_NODES n WHERE n.unique_id=e.unique_id AND n.status IN ('success','pass','warn'));
   IF (n_bad > 0) THEN
     INSERT INTO OPS.DBT.PUBLISH_LOG (publish_id, run_group, status, reason, started_at, ended_at)
@@ -44,9 +45,11 @@ BEGIN
   FOR t IN c1 DO
     LET obj STRING := t.schema_name || '.' || t.alias;
     LET role STRING := t.read_role;
-    EXECUTE IMMEDIATE 'CREATE OR REPLACE TABLE GOLD.' || obj || ' CLONE GOLD_BUILD.' || obj || ' COPY GRANTS';
+    dyn_sql := 'CREATE OR REPLACE TABLE GOLD.' || obj || ' CLONE GOLD_BUILD.' || obj || ' COPY GRANTS';
+  EXECUTE IMMEDIATE :dyn_sql;
     IF (role IS NOT NULL AND role <> '') THEN
-      EXECUTE IMMEDIATE 'GRANT SELECT ON TABLE GOLD.' || obj || ' TO DATABASE ROLE GOLD.' || role;
+      dyn_sql := 'GRANT SELECT ON TABLE GOLD.' || obj || ' TO DATABASE ROLE GOLD.' || role;
+  EXECUTE IMMEDIATE :dyn_sql;
     END IF;
     n_tab := n_tab + 1;
   END FOR;
